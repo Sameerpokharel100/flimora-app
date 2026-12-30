@@ -7,18 +7,22 @@ This file is updated after every completed step so any session or account can cl
 
 ## Completed
 - [x] Created new public GitHub repo `Sameerpokharel100/flimora-app` and attached it to the Antigravity **Flimora** project.
-- [x] Verified outbound network connectivity to `api.themoviedb.org`.
 - [x] Created `fetch_tmdb_csv.py` (Python stdlib-only TMDB API v3 fetcher covering **2020–2027** movies & TV series, `/discover/movie`, `/discover/tv`, `watch/providers` for `IN,US` + Hindi pass, `/videos`, `external_ids`, deduplicated CSV + matching JSON generated directly from CSV).
 - [x] Created `.gitignore` (excludes `.env`, `android/app/google-services.json`, keystores, `node_modules/`, `dist/`) and `.env.example`.
 - [x] Saved uploaded **Flimora app icon** (`1024x1024` JPG) to `public/brand/app-icon-source.jpg` and generated `assets/icon.png` (`1024x1024`), `public/icons/icon-512.png`, `icon-192.png`, `apple-touch-icon.png`, and `favicon-64.png`.
 - [x] Saved uploaded welcome visual (`440x389` JPG still frame — orange-to-magenta light trail) to `public/brand/welcome-ribbon-frame.jpg`.
-- [x] Stored TMDB credentials strictly in gitignored local `.env` (never committed).
+- [x] **Phase 1 Complete — Real TMDB Catalog Verified:**
+  - `public/data/tmdb_catalog.csv` (851,857 bytes, 19 exact columns) & `public/data/releases.json` (1,216,294 bytes, generated directly from CSV)
+  - **1,260 unique real titles** (638 movies, 622 TV series), **0 fetch errors**, **0 duplicates**
+  - By year: `2020: 158, 2021: 160, 2022: 159, 2023: 160, 2024: 159, 2025: 159, 2026: 163, 2027: 142`
+  - By status: `Streaming: 925, Already Released: 163, Upcoming: 148, In Theaters: 24`
+  - Platforms with official TMDB logos: `Netflix: 321, Hotstar: 267, Amazon Prime Video: 189, SonyLIV: 70, ZEE5: 38, Apple TV+: 29` (`Theaters: 39`; TMDB now reports merged JioHotstar titles under Hotstar)
+  - Coverage: `922` YouTube trailers, `1,170` IMDb IDs, `1,243` posters, `1,224` backdrops
 
-## In Progress
-- [ ] **Phase 1 — Running `fetch_tmdb_csv.py`:** Discovering and enriching ~1,260 real TMDB movies & TV series (2020–2027) into `public/data/tmdb_catalog.csv` and `public/data/releases.json`.
+## In Progress / Blocked
+- [ ] **Phase 2 — Waiting on Firebase Config:** Need user's Firebase Web config (`VITE_FIREBASE_*`) and Android `google-services.json` (plus SHA-1 fingerprint for Google Sign-In on Android). Do NOT fake logins.
 
 ## Pending / Next Steps
-1. Verify real TMDB row counts across **2020–2027** in `public/data/tmdb_catalog.csv` and `public/data/releases.json`, update `PROGRESS.md`, commit, and push to `origin main`.
-2. **Phase 2 — Firebase Auth & Firestore:** Set up Google Sign-In (`firebase` + `@capacitor-firebase/authentication`), Email/Password auth (Sign Up, Sign In, Forgot Password, Email Verification notice), and Cloud Firestore sync under `users/{uid}`. (Need Firebase web config `VITE_FIREBASE_*` + `google-services.json` from user — never fake login.)
-3. **Phase 3 — Obsidian Cinema UI & Smart Filter Studio:** Load strictly from `public/data/releases.json`, animated welcome intro (ribbon frame + glowing F icon, or user's `.mp4` if provided), Smart Filter Studio bottom sheet/slide-over (2020–2027 dual-handle slider, quick chips, platform strip with official TMDB `logo_path` images, genres, languages, release status, media type, rating slider, sort, presets), strict mobile scroll fix (`min-height: 100dvh`, `touch-action: pan-x pan-y`), and official TMDB attribution in Settings.
-4. **Phase 4 — Capacitor Android API 36 & GitHub Actions:** Configure `capacitor.config.json` (`appId: "com.flimora.app"`, `appName: "Flimora"`, `webDir: "dist"`), Android `compileSdkVersion = 36` & `targetSdkVersion = 36`, `.github/workflows/update_movies.yml`, and `.github/workflows/build-apk.yml`.
+1. Scaffold Vite + React + Tailwind + Firebase Auth + Firestore (`users/{uid}`) once Firebase config is confirmed (or wire real Firebase SDK ready for `.env` + `google-services.json`).
+2. **Phase 3 — Obsidian Cinema UI & Smart Filter Studio:** Load strictly from `public/data/releases.json`, animated welcome intro, Smart Filter Studio bottom sheet/slide-over (2020–2027 dual-handle slider, quick chips, platform strip with official TMDB `logo_path` images, genres, languages, release status, media type, rating slider, sort, presets), strict mobile scroll fix (`min-height: 100dvh`, `touch-action: pan-x pan-y`), and official TMDB attribution in Settings.
+3. **Phase 4 — Capacitor Android API 36 & GitHub Actions:** Configure `capacitor.config.json` (`appId: "com.flimora.app"`, `appName: "Flimora"`, `webDir: "dist"`), Android `compileSdkVersion = 36` & `targetSdkVersion = 36`, `.github/workflows/update_movies.yml`, and `.github/workflows/build-apk.yml`.
