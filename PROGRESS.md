@@ -28,8 +28,8 @@ This file is updated after every completed step so any session or account can cl
   - `.github/workflows/build-apk.yml` (Node 20, Java 21 Temurin, Android SDK 36, `flimora-debug-apk` artifact)
   - Verified `npx cap sync android` succeeded cleanly
 
-## Next / Verifying
-- [ ] Monitor GitHub Actions `build-apk.yml` run on `main` to confirm green APK build and downloadable `flimora-debug-apk` artifact.
+## Verified CI Build
+- [x] **Android Debug APK (API 36) Built & Uploaded:** Run [`52666777874`](https://github.com/Sameerpokharel100/flimora-app/actions/runs/52666777874) passed in `2m 2s` on the first try and uploaded artifact **`flimora-debug-apk`** (`app-debug.apk`).
 
 ## Optional Follow-up From User
 - Add `VITE_FIREBASE_APP_ID` (`1:980002112583:web:...`) to GitHub Secrets (or share it here) for full Web App Analytics linkage.
