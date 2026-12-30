@@ -1227,6 +1227,8 @@ img {
 
 .sheet-scroll {
   overflow-y: auto;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
   -webkit-overflow-scrolling: touch;
   padding: 1.1rem 1.25rem;
   display: flex;

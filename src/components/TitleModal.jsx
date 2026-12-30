@@ -130,6 +130,27 @@ export default function TitleModal({
             </div>
           )}
 
+          {(item.imdb_rating || item.rotten_tomatoes || item.metacritic) && (
+            <div className="chip-wrap" aria-label="External ratings">
+              {item.imdb_rating && <span className="active-chip">IMDb {item.imdb_rating}</span>}
+              {item.rotten_tomatoes && <span className="active-chip">RT {item.rotten_tomatoes}</span>}
+              {item.metacritic && <span className="active-chip">Metacritic {item.metacritic}</span>}
+            </div>
+          )}
+
+          {(item.tv_schedule || item.next_episode_air_date) && (
+            <div className="settings-card" style={{ padding: '0.75rem 0.9rem' }}>
+              <h4 style={{ fontSize: '0.84rem' }}>TV Schedule &amp; Next Episode</h4>
+              {item.tv_schedule && <p style={{ fontSize: '0.8rem' }}>{item.tv_schedule}</p>}
+              {item.next_episode_air_date && (
+                <p style={{ fontSize: '0.8rem', color: 'var(--violet-bright)' }}>
+                  Next episode: {formatDateShort(item.next_episode_air_date)}
+                  {item.next_episode_name ? ` — “${item.next_episode_name}”` : ''}
+                </p>
+              )}
+            </div>
+          )}
+
           <div>
             <div className="section-label">
               <span>Where to Watch</span>
@@ -155,6 +176,23 @@ export default function TitleModal({
               <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--text-muted)' }}>
                 No regional streaming provider listed on TMDB yet.
               </p>
+            )}
+            {Array.isArray(item.streaming_links) && item.streaming_links.length > 0 && (
+              <div className="chip-wrap" style={{ marginTop: '0.65rem' }}>
+                {item.streaming_links.map((s) => (
+                  <a
+                    key={`${s.service}-${s.link}`}
+                    href={s.link}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn-ghost"
+                    style={{ textDecoration: 'none', padding: '0.4rem 0.72rem', fontSize: '0.78rem' }}
+                  >
+                    <span>{s.service}</span>
+                    <ExternalLink size={12} />
+                  </a>
+                ))}
+              </div>
             )}
           </div>
 

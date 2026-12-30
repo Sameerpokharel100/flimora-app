@@ -65,6 +65,7 @@ export const LANGUAGE_LABELS = {
   te: 'Telugu',
   ml: 'Malayalam',
   kn: 'Kannada',
+  ne: 'Nepali',
   bn: 'Bengali',
   mr: 'Marathi',
   pa: 'Punjabi',
@@ -146,7 +147,7 @@ export function extractCatalogFacets(titles) {
 
   const languages = Object.entries(languageCounts)
     .sort((a, b) => b[1] - a[1])
-    .slice(0, 18)
+    .slice(0, 24)
     .map(([code, count]) => ({ code, label: languageLabel(code), count }));
 
   const platforms = PLATFORM_STRIP_ORDER.map((name) => ({

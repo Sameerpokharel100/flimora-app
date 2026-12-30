@@ -170,13 +170,17 @@ export default function SettingsSheet({
             </div>
           )}
 
-          {/* Official TMDB Data Attribution */}
+          {/* Official Data Attribution / Credits */}
           <div className="settings-card">
-            <h4>Data Attribution / About</h4>
-            <span className="tmdb-badge">TMDB</span>
+            <h4>About / Credits</h4>
+            <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+              <span className="tmdb-badge">TMDB</span>
+              <span className="active-chip">OMDb</span>
+              <span className="active-chip">TVmaze</span>
+            </div>
             <p>
               This product uses the TMDB API but is not endorsed or certified by TMDB.
-              All movie/TV metadata, posters, watch provider availability, and official
+              Movie/TV metadata, posters, backdrops, trailers, watch providers, and official
               platform logos are sourced from{' '}
               <a
                 href="https://www.themoviedb.org/"
@@ -186,6 +190,30 @@ export default function SettingsSheet({
                 style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}
               >
                 The Movie Database (TMDB) <ExternalLink size={12} />
+              </a>
+              .
+            </p>
+            <p>
+              External IMDb, Rotten Tomatoes, and Metacritic ratings (when enriched) are
+              provided by{' '}
+              <a
+                href="https://www.omdbapi.com/"
+                target="_blank"
+                rel="noreferrer"
+                className="text-link"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}
+              >
+                OMDb API <ExternalLink size={12} />
+              </a>
+              . TV broadcast schedules and episode air dates are enriched via{' '}
+              <a
+                href="https://www.tvmaze.com/"
+                target="_blank"
+                rel="noreferrer"
+                className="text-link"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}
+              >
+                TVmaze <ExternalLink size={12} />
               </a>
               .
             </p>

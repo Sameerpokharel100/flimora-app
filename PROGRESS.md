@@ -51,6 +51,13 @@ This file is updated after every completed step so any session or account can cl
   - Enforced `browserLocalPersistence` for reliable WebView session persistence across restarts and updated **Log Out** in Settings.
   - Verified `users/{uid}` Firestore sync for Watchlist, Favorites, Watched History, Saved Filter Presets, and `displayName` backfill.
 
+- [x] **Phase 4 — Smart Filter Studio, Mobile Scroll Polish & Credits:**
+  - Verified catalog loads directly from `public/data/releases.json` with zero end-user API setup.
+  - Added Nepali (`ne`) to `LANGUAGE_LABELS` and expanded language facet cap to 24 in `src/data/catalog.js` so regional languages appear cleanly.
+  - Enhanced `src/components/TitleModal.jsx` to render real OMDb ratings, TVmaze schedules/next episode air dates, and optional Streaming Availability links when present.
+  - Added `overscroll-behavior-y: contain` and `touch-action: pan-y` on `.sheet-scroll` while keeping `html`/`body`/`#root` unlocked (`min-height: 100dvh`) and horizontal strips using `overflow-x: auto; overflow-y: hidden; touch-action: pan-x pan-y;`.
+  - Updated **About / Credits** in `SettingsSheet.jsx` with official attribution for **TMDB**, **OMDb**, and **TVmaze**.
+
 ## Optional Follow-up From User
 - Share the `welcome.mp4` Google Drive file as "Anyone with the link" (or upload `public/media/welcome.mp4` directly) so the actual MP4 is bundled in the repo & `.aab`.
 - Add `VITE_FIREBASE_APP_ID` (`1:980002112583:web:...`) to GitHub Secrets (or share it here) for full Web App Analytics linkage.
