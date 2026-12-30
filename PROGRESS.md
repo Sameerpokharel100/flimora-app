@@ -58,6 +58,13 @@ This file is updated after every completed step so any session or account can cl
   - Added `overscroll-behavior-y: contain` and `touch-action: pan-y` on `.sheet-scroll` while keeping `html`/`body`/`#root` unlocked (`min-height: 100dvh`) and horizontal strips using `overflow-x: auto; overflow-y: hidden; touch-action: pan-x pan-y;`.
   - Updated **About / Credits** in `SettingsSheet.jsx` with official attribution for **TMDB**, **OMDb**, and **TVmaze**.
 
+- [x] **Phase 5 — Google Play–Ready Signed `.aab` (API 36), 16 KB Check & Easy Download:**
+  - Verified `capacitor.config.json` (`webDir: "dist"`, kept `appId: "com.flimora.app"` to match existing Firebase `google-services.json` registration — rename only after adding a new package in Firebase Console).
+  - Verified `android/variables.gradle` (`compileSdkVersion = 36`, `targetSdkVersion = 36`) and zero broad storage permissions in `AndroidManifest.xml` (`INTERNET` only).
+  - Updated `android/app/build.gradle`: bumped `versionCode 2` / `versionName "1.1.0"`, added 64-bit `abiFilters`, set `packagingOptions { jniLibs { useLegacyPackaging = false } }` for **16 KB page-size alignment**, and configured `signingConfigs.release` reading strictly from environment variables.
+  - Added `.github/workflows/build-aab.yml` (Node 20, Java 21 Temurin, Android SDK 36, `workflow_dispatch` + `v*` tags) to decode `KEYSTORE_BASE64`, build signed `app-release.aab` + optional `app-debug.apk`, upload artifacts, and publish GitHub Releases via `softprops/action-gh-release@v2`.
+  - **Required GitHub Secrets for signed AAB:** `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
+
 ## Optional Follow-up From User
 - Share the `welcome.mp4` Google Drive file as "Anyone with the link" (or upload `public/media/welcome.mp4` directly) so the actual MP4 is bundled in the repo & `.aab`.
 - Add `VITE_FIREBASE_APP_ID` (`1:980002112583:web:...`) to GitHub Secrets (or share it here) for full Web App Analytics linkage.

@@ -1,0 +1,164 @@
+name: Build Signed Flimora AAB (API 36)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      build_debug_apk:
+        description: 'Also build app-debug.apk for quick phone testing'
+        required: false
+        type: boolean
+        default: true
+      create_release:
+        description: 'Publish app-release.aab to a GitHub Release (always enabled on v* tags)'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  build-aab:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Set up Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Set up Android SDK 36
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-36 build-tools;36.0.0 platform-tools'
+
+      - name: Restore google-services.json & generate build-time .env
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+          VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
+        run: |
+          if [ -z "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+            echo "::error::Missing GOOGLE_SERVICES_JSON_BASE64 secret."
+            exit 1
+          fi
+          mkdir -p android/app
+          printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 -d > android/app/google-services.json
+
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          gs = json.loads(Path("android/app/google-services.json").read_text(encoding="utf-8"))
+          pi = gs["project_info"]
+          cl = gs["client"][0]
+          api_key = cl["api_key"][0]["current_key"]
+          lines = [
+              f"VITE_FIREBASE_API_KEY={api_key}",
+              f"VITE_FIREBASE_AUTH_DOMAIN={pi['project_id']}.firebaseapp.com",
+              f"VITE_FIREBASE_PROJECT_ID={pi['project_id']}",
+              f"VITE_FIREBASE_STORAGE_BUCKET={pi['storage_bucket']}",
+              f"VITE_FIREBASE_MESSAGING_SENDER_ID={pi['project_number']}",
+              f"VITE_FIREBASE_APP_ID={os.environ.get('VITE_FIREBASE_APP_ID', '').strip()}",
+          ]
+          Path(".env").write_text("\n".join(lines) + "\n", encoding="utf-8")
+          print("Generated build-time .env from google-services.json (no values logged).")
+          PY
+
+      - name: Validate & decode release keystore from GitHub Secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          MISSING=""
+          [ -z "$KEYSTORE_BASE64" ] && MISSING="$MISSING KEYSTORE_BASE64"
+          [ -z "$KEYSTORE_PASSWORD" ] && MISSING="$MISSING KEYSTORE_PASSWORD"
+          [ -z "$KEY_ALIAS" ] && MISSING="$MISSING KEY_ALIAS"
+          [ -z "$KEY_PASSWORD" ] && MISSING="$MISSING KEY_PASSWORD"
+          if [ -n "$MISSING" ]; then
+            echo "::error::Missing required release signing secret(s):$MISSING"
+            echo "::error::Add them under Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > android/app/release.keystore
+          echo "Decoded release keystore to android/app/release.keystore (not committed)."
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build web bundle
+        run: npm run build
+
+      - name: Sync Capacitor Android
+        run: npx cap sync android
+
+      - name: Verify bundled media & data in Android assets
+        run: |
+          ls -lh android/app/src/main/assets/public/data/releases.json
+          ls -la android/app/src/main/assets/public/media/ || true
+
+      - name: Build signed Release AAB (API 36)
+        working-directory: android
+        env:
+          KEYSTORE_PATH: release.keystore
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew bundleRelease --no-daemon --stacktrace
+
+      - name: Verify AAB output & native libraries (16 KB check)
+        run: |
+          AAB="android/app/build/outputs/bundle/release/app-release.aab"
+          ls -lh "$AAB"
+          echo "Checking native .so entries inside AAB (if any):"
+          unzip -l "$AAB" | grep '\.so$' || echo "Pure WebView/DEX bundle (no custom native .so libraries)."
+
+      - name: Build Debug APK (optional quick phone test)
+        if: ${{ github.event.inputs.build_debug_apk == 'true' }}
+        working-directory: android
+        run: |
+          ./gradlew assembleDebug --no-daemon --stacktrace
+          ls -lh app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload flimora-release-aab artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: flimora-release-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 90
+
+      - name: Upload flimora-debug-apk artifact
+        if: ${{ github.event.inputs.build_debug_apk == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: flimora-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+
+      - name: Publish GitHub Release with app-release.aab
+        if: ${{ startsWith(github.ref, 'refs/tags/v') || github.event.inputs.create_release == 'true' }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('aab-{0}', github.run_number) }}
+          name: Flimora Release ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('Build #{0}', github.run_number) }}
+          generate_release_notes: true
+          files: |
+            android/app/build/outputs/bundle/release/app-release.aab
+
+      - name: Clean up decoded keystore
+        if: always()
+        run: rm -f android/app/release.keystore .env
