@@ -19,8 +19,13 @@ This file is updated after every completed step so any session or account can cl
   - Platforms with official TMDB logos: `Netflix: 321, Hotstar: 267, Amazon Prime Video: 189, SonyLIV: 70, ZEE5: 38, Apple TV+: 29` (`Theaters: 39`; TMDB now reports merged JioHotstar titles under Hotstar)
   - Coverage: `922` YouTube trailers, `1,170` IMDb IDs, `1,243` posters, `1,224` backdrops
 
+- [x] **GitHub Actions Secrets Configured** (encrypted, never committed): `TMDB_READ_TOKEN`, `TMDB_API_KEY`, `ANDROID_DEBUG_KEYSTORE_BASE64`.
+- [x] **Fixed Android Debug Keystore Generated** (outside repo at `/home/antigravity/.android/flimora-debug.keystore`, backed up as `ANDROID_DEBUG_KEYSTORE_BASE64` secret for consistent CI APK signing):
+  - **SHA-1:** `05:54:8D:26:F5:C1:58:1D:58:92:DB:9D:01:69:FF:5A:5F:91:8A:DC`
+  - **SHA-256:** `C1:58:93:9E:9D:E4:8A:B3:20:47:9F:70:A4:B1:39:43:8F:E4:4E:68:14:DB:73:FF:6E:56:45:9D:C8:A7:5C:77`
+
 ## In Progress / Blocked
-- [ ] **Phase 2 — Waiting on Firebase Config:** Need user's Firebase Web config (`VITE_FIREBASE_*`) and Android `google-services.json` (plus SHA-1 fingerprint for Google Sign-In on Android). Do NOT fake logins.
+- [ ] **Phase 2 — Waiting on Firebase Console Manual Steps:** Paste the SHA-1 & SHA-256 above into Firebase Console (`com.flimora.app`), enable Google & Email/Password Auth, re-download & upload `google-services.json`, and paste the Web `firebaseConfig` (`VITE_FIREBASE_*`). (No Firebase CLI/plugin or browser sign-in is available in this remote session.)
 
 ## Pending / Next Steps
 1. Scaffold Vite + React + Tailwind + Firebase Auth + Firestore (`users/{uid}`) once Firebase config is confirmed (or wire real Firebase SDK ready for `.env` + `google-services.json`).
