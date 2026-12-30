@@ -8,8 +8,11 @@ This file is updated after every completed step so any session or account can cl
 - [x] Verified `fetch_tmdb_csv.py` compiles cleanly (`python3 -m py_compile`) and exits non-zero without generating fake data when keys are missing.
 - [x] Created `.gitignore` (excludes `.env`, `android/app/google-services.json`, keystores, `node_modules/`, `dist/`) and `.env.example`.
 - [x] Initialized local git repository on branch `main` with remote `origin` set to `https://github.com/Sameerpokharel100/Flimora.git`.
+- [x] Saved uploaded **Flimora app icon** (`1024x1024` JPG) to `public/brand/app-icon-source.jpg` and generated `assets/icon.png` (`1024x1024`), `public/icons/icon-512.png`, `icon-192.png`, `apple-touch-icon.png`, and `favicon-64.png`.
+- [x] Saved uploaded welcome visual (`440x389` JPG still frame — orange-to-magenta light trail) to `public/brand/welcome-ribbon-frame.jpg`.
 
 ## In Progress / Blocked
+- [ ] **Welcoming Video Clip (optional check):** The second uploaded file arrived as a `440x389` JPEG still image, not an `.mp4`/`.webm` video clip. Ask user whether to upload the actual video file or animate this ribbon frame + app icon as the splash/welcome intro.
 - [ ] **GitHub Push Access:** `Sameerpokharel100/Flimora` exists (private, empty), but this session's scoped GitHub token returned `HTTP 403: Write access to repository not granted` because the conversation is not attached to a project with `Sameerpokharel100/Flimora` (or the GitHub integration does not yet have write access to `Flimora`).
 - [ ] **Phase 1 — TMDB Credentials:** `TMDB_READ_TOKEN` and `TMDB_API_KEY` are not set in the environment yet. `public/data/tmdb_catalog.csv` and `public/data/releases.json` have NOT been generated yet.
 
