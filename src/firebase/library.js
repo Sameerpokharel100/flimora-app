@@ -49,6 +49,9 @@ export function subscribeUserLibrary(user, onData, onError) {
         return;
       }
       const data = snap.data() || {};
+      if (user.displayName && !data.displayName) {
+        setDoc(ref, { displayName: user.displayName, updatedAt: serverTimestamp() }, { merge: true }).catch(() => {});
+      }
       onData({
         watchlist: Array.isArray(data.watchlist) ? data.watchlist : [],
         favorites: Array.isArray(data.favorites) ? data.favorites : [],

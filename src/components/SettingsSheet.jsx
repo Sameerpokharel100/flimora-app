@@ -92,7 +92,7 @@ export default function SettingsSheet({
             )}
             <button type="button" className="btn-ghost" onClick={onSignOut}>
               <LogOut size={15} />
-              Sign Out
+              Log Out
             </button>
           </div>
 

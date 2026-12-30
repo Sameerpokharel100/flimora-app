@@ -45,6 +45,12 @@ This file is updated after every completed step so any session or account can cl
   - Updated `.github/workflows/update_movies.yml` (daily cron + manual `workflow_dispatch` inputs) and `.env.example`.
   - *(Note: existing verified 1,260-title `public/data/tmdb_catalog.csv` kept intact locally since `TMDB_READ_TOKEN` / `TMDB_API_KEY` are only stored as encrypted GitHub Secrets; run the `Update Multi-API Movie & TV Catalog` workflow once pushed to fetch thousands of titles.)*
 
+- [x] **Phase 3 — Bulletproof Email & Password Auth + Firestore Sync:**
+  - Removed Google Sign-In popup button and `@capacitor-firebase/authentication` Google OAuth dependency from `src/components/AuthScreen.jsx`, `src/firebase/client.js`, and `capacitor.config.json`.
+  - Upgraded `AuthScreen.jsx` with **Sign In** (show/hide password, Forgot Password reset-email flow, clear inline errors) and **Create Account** (Full Name, Email, Password, Confirm Password, min 6 chars & matching validation).
+  - Enforced `browserLocalPersistence` for reliable WebView session persistence across restarts and updated **Log Out** in Settings.
+  - Verified `users/{uid}` Firestore sync for Watchlist, Favorites, Watched History, Saved Filter Presets, and `displayName` backfill.
+
 ## Optional Follow-up From User
 - Share the `welcome.mp4` Google Drive file as "Anyone with the link" (or upload `public/media/welcome.mp4` directly) so the actual MP4 is bundled in the repo & `.aab`.
 - Add `VITE_FIREBASE_APP_ID` (`1:980002112583:web:...`) to GitHub Secrets (or share it here) for full Web App Analytics linkage.
