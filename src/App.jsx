@@ -47,8 +47,17 @@ const TABS = [
   { id: 'watched', label: 'Watched', icon: CheckCircle2 },
 ];
 
+const WELCOME_SEEN_KEY = 'flimora_welcome_seen';
+
 export default function App() {
-  const [showSplash, setShowSplash] = useState(() => !sessionStorage.getItem('flimora_splash_seen'));
+  const [showSplash, setShowSplash] = useState(() => {
+    try {
+      return !localStorage.getItem(WELCOME_SEEN_KEY);
+    } catch {
+      return true;
+    }
+  });
+  const [isReplaySplash, setIsReplaySplash] = useState(false);
   const [user, setUser] = useState(undefined); // undefined = loading, null = signed out
   const [library, setLibrary] = useState(EMPTY_LIBRARY);
   const [syncError, setSyncError] = useState('');
@@ -68,8 +77,19 @@ export default function App() {
   const [verifySent, setVerifySent] = useState(false);
 
   const handleSplashDone = useCallback(() => {
-    sessionStorage.setItem('flimora_splash_seen', '1');
+    try {
+      localStorage.setItem(WELCOME_SEEN_KEY, '1');
+    } catch {
+      // Ignore storage quota / privacy mode errors
+    }
     setShowSplash(false);
+    setIsReplaySplash(false);
+  }, []);
+
+  const handleReplayWelcome = useCallback(() => {
+    setSettingsOpen(false);
+    setIsReplaySplash(true);
+    setShowSplash(true);
   }, []);
 
   // Auth subscription
@@ -176,7 +196,7 @@ export default function App() {
   if (user === undefined) {
     return (
       <>
-        {showSplash && <WelcomeSplash onDone={handleSplashDone} />}
+        {showSplash && <WelcomeSplash onDone={handleSplashDone} isReplay={isReplaySplash} />}
         <div
           style={{
             minHeight: '100dvh',
@@ -198,7 +218,7 @@ export default function App() {
   if (!user) {
     return (
       <>
-        {showSplash && <WelcomeSplash onDone={handleSplashDone} />}
+        {showSplash && <WelcomeSplash onDone={handleSplashDone} isReplay={isReplaySplash} />}
         <AuthScreen />
       </>
     );
@@ -206,7 +226,7 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      {showSplash && <WelcomeSplash onDone={handleSplashDone} />}
+      {showSplash && <WelcomeSplash onDone={handleSplashDone} isReplay={isReplaySplash} />}
 
       <Header
         query={filters.query}
@@ -358,6 +378,7 @@ export default function App() {
         onClose={() => setSettingsOpen(false)}
         user={user}
         onSignOut={() => signOutUser().catch(() => {})}
+        onReplayWelcome={handleReplayWelcome}
         presets={library.presets}
         onApplyPreset={(f) => setFilters({ ...DEFAULT_FILTERS, ...f })}
         onDeletePreset={handleDeletePreset}

@@ -104,23 +104,47 @@ img {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: #05050A;
+  background: #0A0A0F;
   padding: 2rem;
-  animation: splashFadeIn 0.4s ease;
+  overflow: hidden;
+  animation: splashFadeIn 0.35s ease;
 }
 
 .splash-overlay.is-leaving {
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.48s ease;
+  transition: opacity 0.32s ease;
+}
+
+.splash-video,
+.splash-gif {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.splash-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(10, 10, 15, 0.22) 0%, rgba(10, 10, 15, 0.72) 72%),
+    linear-gradient(to top, rgba(10, 10, 15, 0.9) 0%, rgba(10, 10, 15, 0.2) 45%, rgba(10, 10, 15, 0.55) 100%);
+  pointer-events: none;
 }
 
 .splash-ribbon {
   position: absolute;
-  width: min(440px, 92vw);
-  opacity: 0.58;
+  z-index: 0;
+  width: min(480px, 94vw);
+  opacity: 0.62;
   mix-blend-mode: screen;
-  filter: saturate(1.2) blur(0.4px);
+  filter: saturate(1.25) blur(0.4px);
   animation: ribbonDrift 2.6s ease-in-out infinite alternate;
   pointer-events: none;
 }
@@ -131,7 +155,7 @@ img {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1.1rem;
+  gap: 1.05rem;
   text-align: center;
 }
 
@@ -147,33 +171,63 @@ img {
 .splash-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(2rem, 6vw, 2.85rem);
+  font-size: clamp(2.1rem, 6.5vw, 3rem);
   font-weight: 700;
   letter-spacing: -0.04em;
   background: linear-gradient(120deg, #FFFFFF 20%, #F472B6 65%, #A78BFA 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  text-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
 }
 
 .splash-sub {
   margin: 0;
-  font-size: 0.9rem;
-  color: var(--text-secondary);
+  font-size: 0.86rem;
+  color: rgba(245, 245, 250, 0.84);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.splash-skip {
+.splash-cta-group {
   position: absolute;
-  bottom: calc(1.75rem + var(--safe-bottom));
+  bottom: calc(2rem + var(--safe-bottom));
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 3;
-  padding: 0.5rem 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: min(340px, calc(100vw - 2.5rem));
+}
+
+.splash-get-started {
+  flex: 1;
+  padding: 0.78rem 1.25rem;
   border-radius: var(--radius-pill);
-  border: 1px solid var(--border-subtle);
-  background: rgba(255, 255, 255, 0.05);
-  color: var(--text-secondary);
-  font-size: 0.82rem;
+  background: var(--accent-grad);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.92rem;
+  box-shadow: var(--shadow-neon);
+  transition: transform 0.15s ease, filter 0.2s ease;
+}
+
+.splash-get-started:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+.splash-skip {
+  padding: 0.78rem 1.15rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(10, 10, 15, 0.58);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  font-weight: 500;
 }
 
 @keyframes splashFadeIn {

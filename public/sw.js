@@ -1,4 +1,4 @@
-const CACHE_NAME = 'flimora-shell-v1';
+const CACHE_NAME = 'flimora-shell-v2';
 const SHELL_ASSETS = [
   '/',
   '/manifest.webmanifest',
@@ -27,6 +27,9 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+
+  // Bypass service worker for bundled media videos so WebView/browser range playback never stalls.
+  if (url.pathname.startsWith('/media/')) return;
 
   // Network-first for live catalog data so daily GitHub updates show up immediately.
   if (url.pathname.startsWith('/data/')) {

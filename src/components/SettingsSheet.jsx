@@ -7,6 +7,7 @@ import {
   MailCheck,
   ExternalLink,
   AlertCircle,
+  Play,
 } from 'lucide-react';
 import { resendVerification, missingWebAppId } from '../firebase/client';
 
@@ -15,6 +16,7 @@ export default function SettingsSheet({
   onClose,
   user,
   onSignOut,
+  onReplayWelcome,
   presets,
   onApplyPreset,
   onDeletePreset,
@@ -150,6 +152,23 @@ export default function SettingsSheet({
               Download tmdb_catalog.csv
             </a>
           </div>
+
+          {/* Welcome Intro Replay */}
+          {onReplayWelcome && (
+            <div className="settings-card">
+              <h4>Welcome Intro</h4>
+              <p>Replay the Flimora Obsidian Cinema welcome animation.</p>
+              <button
+                type="button"
+                className="btn-ghost"
+                style={{ width: 'fit-content' }}
+                onClick={onReplayWelcome}
+              >
+                <Play size={14} />
+                Replay Welcome Intro
+              </button>
+            </div>
+          )}
 
           {/* Official TMDB Data Attribution */}
           <div className="settings-card">

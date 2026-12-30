@@ -31,7 +31,14 @@ This file is updated after every completed step so any session or account can cl
 ## Verified CI Build
 - [x] **Android Debug APK (API 36) Built & Uploaded:** Run [`52666777874`](https://github.com/Sameerpokharel100/flimora-app/actions/runs/52666777874) passed in `2m 2s` on the first try and uploaded artifact **`flimora-debug-apk`** (`app-debug.apk`).
 
+## Current Upgrade Run (6-Phase Plan)
+- [x] **Phase 1 — Welcome Media (`welcome.mp4` + fallback):**
+  - Updated `src/components/WelcomeSplash.jsx` to render `<video src="/media/welcome.mp4" autoPlay muted loop playsInline preload="auto" />` (`object-cover`) with automatic fallback chain (`welcome.mp4` → `welcome.gif` → animated ribbon logo).
+  - Added **Get Started** & **Skip** controls, switched persistence to `localStorage` (`flimora_welcome_seen`) so returning users skip straight to the app, and added a **Replay Welcome Intro** option in Settings.
+  - Added `public/media/README.md`, verified `vite.config.js` copies `public/media/` into `dist/media/`, and bypassed service worker caching for `/media/` so range playback never stalls.
+  - **Pending asset:** `welcome.mp4` Google Drive link (`1kSmVpZGBinhF7sOzbIfF0DovIsQAT0oX`) currently requires Google sign-in; share as "Anyone with the link" or upload directly to `public/media/welcome.mp4`.
+
 ## Optional Follow-up From User
+- Share the `welcome.mp4` Google Drive file as "Anyone with the link" (or upload `public/media/welcome.mp4` directly) so the actual MP4 is bundled in the repo & `.aab`.
 - Add `VITE_FIREBASE_APP_ID` (`1:980002112583:web:...`) to GitHub Secrets (or share it here) for full Web App Analytics linkage.
-- Verify in Firebase Console that **Google** and **Email/Password** are enabled under *Authentication → Sign-in method* and Firestore rules from `firestore.rules` are deployed.
-- Attach an `.mp4`/`.webm` welcoming video if you want real video playback instead of the animated ribbon frame.
+- Verify in Firebase Console that **Email/Password** is enabled under *Authentication → Sign-in method* and Firestore rules from `firestore.rules` are deployed.
