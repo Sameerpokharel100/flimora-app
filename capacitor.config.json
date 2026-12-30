@@ -1,0 +1,20 @@
+{
+  "appId": "com.flimora.app",
+  "appName": "Flimora",
+  "webDir": "dist",
+  "plugins": {
+    "FirebaseAuthentication": {
+      "skipNativeAuth": false,
+      "providers": ["google.com"]
+    },
+    "SplashScreen": {
+      "launchShowDuration": 400,
+      "backgroundColor": "#0A0A0F",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#0A0A0F"
+    }
+  }
+}

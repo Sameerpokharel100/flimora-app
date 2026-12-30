@@ -1,0 +1,105 @@
+name: Build Flimora Android Debug APK (API 36)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'android/**'
+      - 'index.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.js'
+      - 'capacitor.config.json'
+      - '.github/workflows/build-apk.yml'
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Set up Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Set up Android SDK 36
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-36 build-tools;36.0.0 platform-tools'
+
+      - name: Restore google-services.json & fixed debug keystore from GitHub Secrets
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+          ANDROID_DEBUG_KEYSTORE_BASE64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
+          VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
+        run: |
+          if [ -z "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+            echo "::error::Missing GOOGLE_SERVICES_JSON_BASE64 secret."
+            exit 1
+          fi
+          mkdir -p android/app "$HOME/.android"
+          printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 -d > android/app/google-services.json
+
+          if [ -n "$ANDROID_DEBUG_KEYSTORE_BASE64" ]; then
+            printf '%s' "$ANDROID_DEBUG_KEYSTORE_BASE64" | base64 -d > "$HOME/.android/debug.keystore"
+            echo "Restored fixed debug keystore."
+          fi
+
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          gs = json.loads(Path("android/app/google-services.json").read_text(encoding="utf-8"))
+          pi = gs["project_info"]
+          cl = gs["client"][0]
+          api_key = cl["api_key"][0]["current_key"]
+          web_client_id = next((o["client_id"] for o in cl.get("oauth_client", []) if o.get("client_type") == 3), "")
+          lines = [
+              f"VITE_FIREBASE_API_KEY={api_key}",
+              f"VITE_FIREBASE_AUTH_DOMAIN={pi['project_id']}.firebaseapp.com",
+              f"VITE_FIREBASE_PROJECT_ID={pi['project_id']}",
+              f"VITE_FIREBASE_STORAGE_BUCKET={pi['storage_bucket']}",
+              f"VITE_FIREBASE_MESSAGING_SENDER_ID={pi['project_number']}",
+              f"VITE_FIREBASE_GOOGLE_WEB_CLIENT_ID={web_client_id}",
+              f"VITE_FIREBASE_APP_ID={os.environ.get('VITE_FIREBASE_APP_ID', '').strip()}",
+          ]
+          Path(".env").write_text("\n".join(lines) + "\n", encoding="utf-8")
+          print("Generated build-time .env from google-services.json (no values logged).")
+          PY
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build web bundle
+        run: npm run build
+
+      - name: Sync Capacitor Android
+        run: npx cap sync android
+
+      - name: Build Debug APK with Gradle
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Verify APK artifact
+        run: |
+          ls -lh android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload flimora-debug-apk artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: flimora-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30

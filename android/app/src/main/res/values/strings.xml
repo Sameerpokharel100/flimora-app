@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Flimora</string>
+    <string name="title_activity_main">Flimora</string>
+    <string name="package_name">com.flimora.app</string>
+    <string name="custom_url_scheme">com.flimora.app</string>
+</resources>

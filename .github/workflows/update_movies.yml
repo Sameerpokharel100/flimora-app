@@ -1,0 +1,45 @@
+name: Update TMDB Movie & TV Catalog
+
+on:
+  schedule:
+    # Runs daily at 02:00 UTC (07:45 NPT)
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch real TMDB 2020–2027 catalog
+        env:
+          TMDB_READ_TOKEN: ${{ secrets.TMDB_READ_TOKEN }}
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: |
+          if [ -z "$TMDB_READ_TOKEN" ] && [ -z "$TMDB_API_KEY" ]; then
+            echo "::error::Missing TMDB_READ_TOKEN and TMDB_API_KEY GitHub Secrets."
+            exit 1
+          fi
+          python3 fetch_tmdb_csv.py --pages 3 --upcoming-pages 2 --hi-pages 1 --regions IN,US --workers 6
+
+      - name: Commit & push updated catalog if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/tmdb_catalog.csv public/data/releases.json
+          if git diff --cached --quiet; then
+            echo "Catalog is already up to date."
+            exit 0
+          fi
+          git commit -m "data(cron): refresh real TMDB catalog ($(date -u +'%Y-%m-%d'))"
+          git push origin main
