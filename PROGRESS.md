@@ -38,6 +38,13 @@ This file is updated after every completed step so any session or account can cl
   - Added `public/media/README.md`, verified `vite.config.js` copies `public/media/` into `dist/media/`, and bypassed service worker caching for `/media/` so range playback never stalls.
   - **Pending asset:** `welcome.mp4` Google Drive link (`1kSmVpZGBinhF7sOzbIfF0DovIsQAT0oX`) currently requires Google sign-in; share as "Anyone with the link" or upload directly to `public/media/welcome.mp4`.
 
+- [x] **Phase 2 — Multi-API Movie & TV Data Pipeline (2020–2027):**
+  - Expanded `fetch_tmdb_csv.py` with deeper pagination (default `--pages 25`, configurable 25–50), HTTP 429 `Retry-After` + exponential backoff, and separate language passes (`en`, `hi`, `ta`, `te`, `ml`, `kn`, `ne`, `ko`, `ja`).
+  - Added TVmaze public schedule/next-episode enrichment (no key needed), optional OMDb enrichment (`OMDB_API_KEY`: IMDb rating, Rotten Tomatoes, Metacritic), and optional Movie of the Night Streaming Availability enrichment (`RAPIDAPI_KEY`), with existing-CSV enrichment cache reuse.
+  - Updated `print_summary` to report totals **per year** and **per language** plus enrichment coverage.
+  - Updated `.github/workflows/update_movies.yml` (daily cron + manual `workflow_dispatch` inputs) and `.env.example`.
+  - *(Note: existing verified 1,260-title `public/data/tmdb_catalog.csv` kept intact locally since `TMDB_READ_TOKEN` / `TMDB_API_KEY` are only stored as encrypted GitHub Secrets; run the `Update Multi-API Movie & TV Catalog` workflow once pushed to fetch thousands of titles.)*
+
 ## Optional Follow-up From User
 - Share the `welcome.mp4` Google Drive file as "Anyone with the link" (or upload `public/media/welcome.mp4` directly) so the actual MP4 is bundled in the repo & `.aab`.
 - Add `VITE_FIREBASE_APP_ID` (`1:980002112583:web:...`) to GitHub Secrets (or share it here) for full Web App Analytics linkage.

@@ -1,10 +1,27 @@
-name: Update TMDB Movie & TV Catalog
+name: Update Multi-API Movie & TV Catalog
 
 on:
   schedule:
     # Runs daily at 02:00 UTC (07:45 NPT)
     - cron: '0 2 * * *'
   workflow_dispatch:
+    inputs:
+      pages:
+        description: 'Global discover pages per year per media type (25-50 recommended)'
+        required: false
+        default: '25'
+      lang_pages:
+        description: 'Extra pages per year per regional language (en, hi, ta, te, ml, kn, ko, ja)'
+        required: false
+        default: '5'
+      upcoming_pages:
+        description: 'Extra upcoming release pages'
+        required: false
+        default: '12'
+      tvmaze_max:
+        description: 'Max TVmaze schedule enrichments (no key required)'
+        required: false
+        default: '600'
 
 permissions:
   contents: write
@@ -12,6 +29,7 @@ permissions:
 jobs:
   update-catalog:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -21,16 +39,31 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Fetch real TMDB 2020–2027 catalog
+      - name: Fetch expanded 2020–2027 catalog (TMDB + TVmaze + optional OMDb/RapidAPI)
         env:
           TMDB_READ_TOKEN: ${{ secrets.TMDB_READ_TOKEN }}
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          OMDB_API_KEY: ${{ secrets.OMDB_API_KEY }}
+          RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
         run: |
           if [ -z "$TMDB_READ_TOKEN" ] && [ -z "$TMDB_API_KEY" ]; then
             echo "::error::Missing TMDB_READ_TOKEN and TMDB_API_KEY GitHub Secrets."
             exit 1
           fi
-          python3 fetch_tmdb_csv.py --pages 3 --upcoming-pages 2 --hi-pages 1 --regions IN,US --workers 6
+          PAGES="${{ github.event.inputs.pages || '25' }}"
+          LANG_PAGES="${{ github.event.inputs.lang_pages || '5' }}"
+          UPCOMING_PAGES="${{ github.event.inputs.upcoming_pages || '12' }}"
+          TVMAZE_MAX="${{ github.event.inputs.tvmaze_max || '600' }}"
+          python3 fetch_tmdb_csv.py \
+            --pages "$PAGES" \
+            --lang-pages "$LANG_PAGES" \
+            --ne-pages 10 \
+            --upcoming-pages "$UPCOMING_PAGES" \
+            --regions IN,NP,US \
+            --workers 8 \
+            --tvmaze-max "$TVMAZE_MAX" \
+            --omdb-max 800 \
+            --rapidapi-max 150
 
       - name: Commit & push updated catalog if changed
         run: |
@@ -41,5 +74,5 @@ jobs:
             echo "Catalog is already up to date."
             exit 0
           fi
-          git commit -m "data(cron): refresh real TMDB catalog ($(date -u +'%Y-%m-%d'))"
+          git commit -m "data(cron): refresh multi-API catalog ($(date -u +'%Y-%m-%d'))"
           git push origin main
