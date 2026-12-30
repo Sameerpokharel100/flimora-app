@@ -65,7 +65,13 @@ This file is updated after every completed step so any session or account can cl
   - Added `.github/workflows/build-aab.yml` (Node 20, Java 21 Temurin, Android SDK 36, `workflow_dispatch` + `v*` tags) to decode `KEYSTORE_BASE64`, build signed `app-release.aab` + optional `app-debug.apk`, upload artifacts, and publish GitHub Releases via `softprops/action-gh-release@v2`.
   - **Required GitHub Secrets for signed AAB:** `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
 
+- [x] **Phase 6 — Play Store Testing & Upload Checklist:**
+  - Created `PLAY_STORE_CHECKLIST.md` covering keystore creation command, 4 GitHub Secrets, `.aab` download steps (Actions Artifacts & Releases), Internal/Closed testing tracks, Store Listing assets, Privacy Policy / Data Safety / App Access compliance, and TMDB/OMDb/TVmaze credits.
+  - **GitHub Actions URL:** `https://github.com/Sameerpokharel100/flimora-app/actions/workflows/build-aab.yml`
+
 ## Optional Follow-up From User
-- Share the `welcome.mp4` Google Drive file as "Anyone with the link" (or upload `public/media/welcome.mp4` directly) so the actual MP4 is bundled in the repo & `.aab`.
-- Add `VITE_FIREBASE_APP_ID` (`1:980002112583:web:...`) to GitHub Secrets (or share it here) for full Web App Analytics linkage.
+- Share the `welcome.mp4` Google Drive file (`1kSmVpZGBinhF7sOzbIfF0DovIsQAT0oX`) as "Anyone with the link" or upload the actual animated `.gif`/`.mp4` (the attached `.jpg` is byte-for-byte identical to the existing single-frame `public/brand/welcome-ribbon-frame.jpg`).
+- Add `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` to GitHub Secrets before running `build-aab.yml`.
+- Add `VITE_FIREBASE_APP_ID` (`1:980002112583:web:...`) to GitHub Secrets (optional) for full Web App Analytics linkage.
+- Optionally add `OMDB_API_KEY` and `RAPIDAPI_KEY` to GitHub Secrets for ratings & streaming deep links.
 - Verify in Firebase Console that **Email/Password** is enabled under *Authentication → Sign-in method* and Firestore rules from `firestore.rules` are deployed.
